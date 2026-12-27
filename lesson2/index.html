@@ -443,7 +443,8 @@ go(location.hash.slice(1)||'home',true);
       if(t && t!==base.get(el)){ graded=true; send('graded'); return; }
     }
   }
-  try{ new MutationObserver(scan).observe(document.documentElement,{childList:true,subtree:true,characterData:true}); }catch(e){}
+  var _t=null; function _q(){ if(_t) return; _t=setTimeout(function(){ _t=null; scan(); },400); }
+  try{ new MutationObserver(_q).observe(document.documentElement,{childList:true,subtree:true,characterData:true}); }catch(e){}
   ['grade','finish','check','checkAnswers','showResult','calcScore','addXp'].forEach(function(n){
     try{ var f=window[n]; if(typeof f==='function' && !f.__gc){ var w=function(){ try{ if(!graded){graded=true; send('graded');} }catch(e){} return f.apply(this,arguments); }; w.__gc=1; window[n]=w; } }catch(e){}
   });
