@@ -414,5 +414,41 @@ bindFlips();hud();
 const EXURL="https://claude.ai/artifact/KEZu1iTKsnEH3ErS2UVAcC";if(EXURL.startsWith('http'))$('#exlink').innerHTML=` · <a href="${EXURL}" target="_blank" rel="noopener">🎯 تدريبات إضافية</a>`;
 go(location.hash.slice(1)||'home',true);
 </script>
+<!-- page counter: felgeeb -->
+<script>
+(function(){
+  var q=[], ready=false;
+  function send(name){
+    var p=location.pathname.replace(/index\.html$/,'')+' | '+name;
+    if(ready && window.goatcounter && window.goatcounter.count){
+      try{ window.goatcounter.count({path:p, title:document.title, event:true}); }catch(e){}
+    } else { q.push(p); }
+  }
+  function flush(){ ready=true; while(q.length){ var p=q.shift(); try{ window.goatcounter.count({path:p, title:document.title, event:true}); }catch(e){} } }
+  window.addEventListener('load', function(){ setTimeout(flush, 600); });
+  var used=false, answered=false, graded=false;
+  document.addEventListener('click', function(e){
+    var t=e.target; if(!t || !t.closest) return;
+    var el=t.closest('button,input,label,select,[role=button],[onclick]');
+    if(!el) return;
+    if(!used){ used=true; send('used'); }
+    if(!answered && (el.matches('input[type=radio],input[type=checkbox],label') || /opt|choice|mcq|answer/i.test((el.className||'')+' '+(el.id||'')))){ answered=true; send('answered'); }
+  }, true);
+  var base=new WeakMap();
+  function scan(){
+    if(graded) return;
+    var els=document.querySelectorAll('[id*=score i],[id*=mark i],[id*=result i],[id*=bres i],[id*=rep i],[class*=score i],[class*=result i]');
+    for(var i=0;i<els.length;i++){ var el=els[i], t=(el.textContent||'').trim();
+      if(!base.has(el)){ base.set(el,t); continue; }
+      if(t && t!==base.get(el)){ graded=true; send('graded'); return; }
+    }
+  }
+  try{ new MutationObserver(scan).observe(document.documentElement,{childList:true,subtree:true,characterData:true}); }catch(e){}
+  ['grade','finish','check','checkAnswers','showResult','calcScore','addXp'].forEach(function(n){
+    try{ var f=window[n]; if(typeof f==='function' && !f.__gc){ var w=function(){ try{ if(!graded){graded=true; send('graded');} }catch(e){} return f.apply(this,arguments); }; w.__gc=1; window[n]=w; } }catch(e){}
+  });
+})();
+</script>
+<script data-goatcounter="https://felgeeb.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
