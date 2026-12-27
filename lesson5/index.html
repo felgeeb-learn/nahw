@@ -428,7 +428,7 @@ go(location.hash.slice(1)||'home',true);
       try{ window.goatcounter.count({path:p, title:document.title, event:true}); }catch(e){}
     } else { q.push(p); }
   }
-  function flush(){ ready=true; while(q.length){ var p=q.shift(); try{ window.goatcounter.count({path:p, title:document.title, event:true}); }catch(e){} } }
+  function flush(){ ready=true; try{ scan(); }catch(e){} while(q.length){ var p=q.shift(); try{ window.goatcounter.count({path:p, title:document.title, event:true}); }catch(e){} } }
   window.addEventListener('load', function(){ setTimeout(flush, 600); });
   var used=false, answered=false, graded=false;
   document.addEventListener('click', function(e){
